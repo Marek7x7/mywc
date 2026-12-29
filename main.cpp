@@ -26,25 +26,28 @@ Counts count(std::istream& in) {
     return result;
 }
 
-void print(const Counts& c, const char* name, bool linesOnly) {
-    std::cout << "lines: " << c.lines;
-    if (!linesOnly) {
-        std::cout << " words: " << c.words
-                  << " bytes: " << c.bytes;
-    }
-    if (name) {
-        std::cout << ' ' << name;
-    }
+void print(const Counts& c, const char* name,
+           bool showLines, bool showWords, bool showBytes) {
+    if (showLines) { std::cout << "lines: " << c.lines << ' '; }
+    if (showWords) { std::cout << "words: " << c.words << ' '; }
+    if (showBytes) { std::cout << "bytes: " << c.bytes << ' '; }
+    if (name) { std::cout << name; }
     std::cout << '\n';
 }
 
 int main(int argc, char* argv[]) {
-    bool linesOnly = false;
+    bool showLines = false;
+    bool showWords = false;
+    bool showBytes = false;
     const char* path = nullptr;
 
     for (int i = 1; i < argc; ++i) {
         if (std::string_view(argv[i]) == "-l") {
-            linesOnly = true;
+            showLines = true;
+        } else if (std::string_view(argv[i]) == "-w") {
+            showWords = true;
+        } else if (std::string_view(argv[i]) == "-c") {
+            showBytes = true;
         } else {
             if (path != nullptr) {
                 std::cerr << "mywc: only one file supported\n";
@@ -54,8 +57,12 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    if (!showLines && !showWords && !showBytes) {
+        showLines = showWords = showBytes = true;
+    }
+
     if (path == nullptr) {
-        print(count(std::cin), path, linesOnly);
+        print(count(std::cin), path, showLines, showWords, showBytes);
         return 0;
     }
     std::ifstream file(path, std::ios::binary);
@@ -63,6 +70,6 @@ int main(int argc, char* argv[]) {
         std::cerr << "mywc: cannot open " << path << '\n';
         return 1;
     }
-    print(count(file), path, linesOnly);
+    print(count(file), path, showLines, showWords, showBytes);
     return 0;
 }
