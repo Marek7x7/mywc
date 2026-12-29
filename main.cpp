@@ -1,3 +1,4 @@
+#include <array>
 #include <cctype>
 #include <fstream>
 #include <iostream>
@@ -11,17 +12,22 @@ struct Counts {
 
 Counts count(std::istream& in) {
     Counts result;
-    char ch {};
+    std::array<char, 64 * 1024> buf;
     bool inWord = false;
-    while (in.get(ch)) {
-        if (ch == '\n') { result.lines++; }
-        if (std::isspace(static_cast<unsigned char>(ch))) {
-            inWord = false;
-        } else if (!inWord) {
-            inWord = true;
-            result.words++;
+
+    while (in.read(buf.data(), buf.size()) || in.gcount() > 0) {
+        const auto n = static_cast<std::size_t>(in.gcount());
+        result.bytes += n;
+        for (std::size_t i = 0; i < n; ++i) {
+            const char ch = buf[i];
+            if (ch == '\n') { result.lines++; }
+            if (std::isspace(static_cast<unsigned char>(ch))) {
+                inWord = false;
+            } else if (!inWord) {
+                inWord = true;
+                result.words++;
+            }
         }
-        result.bytes++;
     }
     return result;
 }
