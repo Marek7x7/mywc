@@ -46,6 +46,10 @@ int main(int argc, char* argv[]) {
         if (std::string_view(argv[i]) == "-l") {
             linesOnly = true;
         } else {
+            if (path != nullptr) {
+                std::cerr << "mywc: only one file supported\n";
+                return 1;
+            }
             path = argv[i];
         }
     }
